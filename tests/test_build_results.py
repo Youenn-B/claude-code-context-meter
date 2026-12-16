@@ -181,6 +181,20 @@ class TestAction(unittest.TestCase):
         self.assertNotIn("@", reply)
         self.assertEqual(self.run_action(self.issues(), 1, "labeled")[1], [])
 
+    def test_reply_lists_own_submissions_and_links_first(self):
+        issues = self.issues()
+        issues[0]["user"] = {"login": "alice"}
+        issues[1]["user"] = {"login": "bob"}
+        later = dict(issues[0], number=6)
+        page, posts = self.run_action(issues + [later], 1, "opened")
+        reply = posts[0][2]["body"]
+        self.assertIn("Your other submissions: #6.", reply)
+        self.assertNotIn("#2", reply.split("Your other submissions")[1].split("\n")[0])
+        self.assertLess(reply.index("RESULTS.md"), reply.index("| version |"))   # the link comes first
+        self.assertIn("issues?q=author%3A%40me", reply)
+        self.assertNotIn("alice", page + reply)
+        self.assertNotIn("bob", page + reply)
+
     def test_page_has_charts(self):
         page, _ = self.run_action(self.issues(), 1, "labeled")
         self.assertIn("```mermaid\nxychart-beta\n", page)

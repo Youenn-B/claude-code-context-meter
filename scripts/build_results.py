@@ -169,9 +169,11 @@ def charts(per):
     return out
 
 
-def compare_reply(num, block, accepted, repo="Youenn-B/claude-code-context-meter"):
-    """The reply posted on an accepted submission: its figures next to the median of the others
-    for the same Claude Code version, model and surface, and the link to the page."""
+def compare_reply(num, block, accepted, repo="Youenn-B/claude-code-context-meter", own=()):
+    """The reply posted on an accepted submission: the links first (the comparison page, the
+    person's own submissions), then its figures next to the median of the others for the same
+    Claude Code version, model and surface. `own`: the numbers of the person's other accepted
+    submissions; they are listed here only, never on the public page."""
     by = block["grouped_by"]
     others = {}
     for n, b in accepted:
@@ -179,9 +181,15 @@ def compare_reply(num, block, accepted, repo="Youenn-B/claude-code-context-meter
             continue
         for g in b["groups"]:
             others.setdefault(key(g, b["grouped_by"]), []).append((n, g))
-    lines = ["Thank you! Your figures are counted. Here is how they compare with the other submissions "
-             "for the same version, model and surface (median of the others, and how many there are):", "",
-             "| version | model | measure | yours | others (median) | others |", "|---|---|---|---:|---:|---:|"]
+    mine = "https://github.com/%s/issues?q=author%%3A%%40me" % repo
+    lines = ["Thank you! Your figures are counted.", "",
+             "**[See the whole comparison, with charts](https://github.com/%s/blob/main/RESULTS.md)** · "
+             "[All my submissions](%s)" % (repo, mine), ""]
+    if own:
+        lines += ["Your other submissions: %s." % ", ".join("#%d" % n for n in sorted(own)), ""]
+    lines += ["Here is how these figures compare with the other submissions for the same version, model and "
+              "surface (median of the others, and how many there are):", "",
+              "| version | model | measure | yours | others (median) | others |", "|---|---|---|---:|---:|---:|"]
     for g in sorted(block["groups"], key=lambda g: vkey(key(g, by))):
         k = key(g, by)
         rows = others.get(k, [])
@@ -189,8 +197,7 @@ def compare_reply(num, block, accepted, repo="Youenn-B/claude-code-context-meter
             vals = [o[m] for _, o in rows if o.get(m) is not None]
             lines.append("| %s | %s | %s | %s | %s | %d |" % (k[0], k[1], label, fmt(g.get(m)),
                                                              fmt(statistics.median(vals)) if vals else "-", len(rows)))
-    lines += ["", "The whole comparison, with charts: [RESULTS.md](https://github.com/%s/blob/main/RESULTS.md). " % repo +
-              "Thank you for keeping it fair."]
+    lines += ["", "Thank you for keeping it fair."]
     return "\n".join(lines)
 
 
@@ -264,7 +271,7 @@ def run_action():
         if len(batch) < 100:
             break
         page += 1
-    accepted, excluded = [], 0
+    accepted, excluded, author = [], 0, {}
     for i in issues:
         labels = {l["name"] for l in i.get("labels", [])}
         # A submission is an issue with the results label (the form sets it) or with a shared block
@@ -282,6 +289,7 @@ def run_action():
             excluded += 1
             continue
         accepted.append((i["number"], block))
+        author[i["number"]] = (i.get("user") or {}).get("login")
     try:
         text = build_page(accepted)
     except Exception:  # a block that passed the check but breaks the page: drop it, keep the others
@@ -290,7 +298,8 @@ def run_action():
     mine = [s for s in accepted if s[0] == current]
     if mine and reply:
         try:
-            api("POST", "/repos/%s/issues/%d/comments" % (repo, current), {"body": compare_reply(current, mine[0][1], accepted, repo)})
+            api("POST", "/repos/%s/issues/%d/comments" % (repo, current), {"body": compare_reply(current, mine[0][1], accepted, repo, own=[
+                n for n, _ in accepted if n != current and author.get(n) and author.get(n) == author.get(current)])})
         except Exception:  # the page matters more than the reply: never lose it for a comment
             pass
     if excluded:

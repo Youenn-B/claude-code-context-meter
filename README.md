@@ -20,7 +20,8 @@ compare our figures, and find together the settings that make our sessions more 
    explained in [SHARING.md](SHARING.md).
 5. 🔍 **See the comparison**: [RESULTS.md](RESULTS.md), with charts, the median of all users for
    each version and model, and each submission under its number. Your issue also gets a reply with
-   your figures next to the others'.
+   your figures next to the others', and [all your submissions](https://github.com/Youenn-B/claude-code-context-meter/issues?q=author%3A%40me)
+   are one click away.
 6. 🤝 **Share your tips** for saving context: [the tip form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml),
    and ours in [TIPS.md](TIPS.md).
 
