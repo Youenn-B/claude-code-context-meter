@@ -15,9 +15,10 @@ even if it saves context.
 ## Our tips
 
 A word of honesty first: on the same Claude Code version and model, our own figures from before
-and after these habits (up to 11 Dec 2026, then from 14 Dec 2026) show **no measurable change
-yet** in context growth per call. So we share them as habits, not as proven savings. If you
-measure them, we would love to see your figures.
+and after our first habits (up to 11 Dec 2026, then from 14 Dec 2026) show **no measurable change
+yet** in context growth per call. So we share them as habits, not as proven savings. We will
+measure again a week after 16 Dec 2026, when the reading habits below reached all our sessions,
+and update this page. If you measure them, we would love to see your figures.
 
 ### Measure before you change anything (applied by us)
 
@@ -25,13 +26,15 @@ When consumption suddenly changes, compare versions first: `python context_meter
 If one version clearly stands apart, the VS Code extension lets you install a previous version
 (Extensions view, the extension's menu, *Install Specific Version*) while you report it.
 
-### Read by passages, not whole files (applied by us, since 13 Dec 2026)
+### Read by passages, not whole files (applied by us, in all our sessions since 16 Dec 2026)
 
 - Search for the line first, then read only the passage around it.
 - One command reads one document at a time, bounded in lines and width.
 - A long reading goes to a subagent, which returns the answer, not the text.
 - A command whose output will be long writes it to a file; the session then reads only the useful
   passage.
+- But never cut the output of a command that writes something (a commit, a save, a send): its
+  refusal is in the last lines and in its exit code, which a pipe can hide.
 
 Some documents are still worth reading in full: the instructions every session starts from, and a
 specification you are writing or judging.
