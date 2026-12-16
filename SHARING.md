@@ -45,3 +45,9 @@ Found a setting or a habit that saves context? Use the
 **[Share a tip](https://github.com/OWNER/claude-code-context-meter/issues/new?template=share-tip.yml)**
 form, ideally with two `--share` blocks on the same version, before and after
 (`--since` / `--until`).
+
+## Thank you for playing the game
+
+The check on official versions is not there out of mistrust: it keeps everyone's figures
+comparable. Honest figures, measured the same way, are what make this page useful to all of us.
+Thank you for sharing yours.

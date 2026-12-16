@@ -4,6 +4,10 @@ Measure, from your own Claude Code transcripts, how large tool results are and h
 context grows, **per Claude Code version, surface and model**. One Python file, no dependency,
 no AI. It prints **numbers only** and **sends nothing**.
 
+We built it as a small, friendly tool for everyone who uses Claude Code every day. It is not a
+critique of Claude or of Anthropic: the aim is simply to measure the same things in the same way,
+compare our figures, and find together the settings that make our sessions more efficient.
+
 ## Why this script exists
 
 <!-- TODO: the story, written by the maintainer: why we wrote it, why we give it away, so that
@@ -82,15 +86,15 @@ is shown.
 - The same kind of conversations, compared before and after, on several versions of the
   VS Code extension.
 
-## Limits: what we have not done yet
+## What we have not been able to measure yet, and where your figures help
 
-- One user, on Windows only, with the VS Code extension only (every line of our transcripts has
-  `entrypoint` = `claude-vscode`).
-- One model for the main thread of the conversations we compared: Opus 5.5 made 97 % of the main
-  thread calls, with a few calls from Fable 5.2 and Opus 4.8. No complete conversation has been
-  compared across several models.
+- We are one user, on Windows, with the VS Code extension (every line of our transcripts has
+  `entrypoint` = `claude-vscode`). Figures from macOS, Linux, the terminal or the desktop app
+  would complete the picture.
+- Our main threads ran almost entirely on one model: Opus 5.5 made 97 % of the calls, with a few
+  from Fable 5.2 and Opus 4.8. We have not compared complete conversations across several models.
 
-This is exactly where your figures help: see [SHARING.md](SHARING.md).
+If you can fill one of these gaps, [SHARING.md](SHARING.md) explains how to add your figures.
 
 ## Compare with others
 
@@ -112,3 +116,9 @@ compared only when they come from an **official version**, unchanged: the `--sha
 the script's version and a fingerprint (SHA-256) of its file, checked against
 [RELEASES.json](RELEASES.json). Improvements are welcome and become new official versions
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Thank you for playing the game
+
+Nothing here can stop someone from sending made-up figures, and nothing would be gained by it.
+Measured honestly, by many people, the same way, these figures become a useful little tool for
+everyone. Thank you for taking part.
