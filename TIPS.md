@@ -1,6 +1,6 @@
 # Tips to save context
 
-Our own practice, and the community's. These are not part of the measuring method: if you apply
+Our own practice and the community’s. These are not part of the measuring method: if you apply
 some of them, share your figures with `--settings yes`, so they are compared apart.
 
 Each tip has one of three marks:
@@ -18,13 +18,13 @@ A word of honesty first: on the same Claude Code version and model, our own figu
 and after our first habits (up to 11 Dec 2026, then from 14 Dec 2026) show **no measurable change
 yet** in context growth per call. So we share them as habits, not as proven savings. We will
 measure again a week after 16 Dec 2026, when the reading habits below reached all our sessions,
-and update this page. If you measure them, we would love to see your figures.
+then update this page. If you measure them, we would love to see your figures.
 
 ### Measure before you change anything (applied by us)
 
 When consumption suddenly changes, compare versions first: `python context_meter.py --by version`.
 If one version clearly stands apart, the VS Code extension lets you install a previous version
-(Extensions view, the extension's menu, *Install Specific Version*) while you report it.
+(Extensions view, the extension’s menu, *Install Specific Version*) while you report it.
 
 ### Read by passages, not whole files (applied by us, in all our sessions since 16 Dec 2026)
 
@@ -36,19 +36,19 @@ If one version clearly stands apart, the VS Code extension lets you install a pr
 - But never cut the output of a command that writes something (a commit, a save, a send): its
   refusal is in the last lines and in its exit code, which a pipe can hide.
 
-Some documents are still worth reading in full: the instructions every session starts from, and a
+Some documents are still worth reading in full: the instructions every session starts from, plus a
 specification you are writing or judging.
 
 ### Make your own tools short by default (applied by us, since 13 Dec 2026)
 
 If your sessions call scripts of your own, have them print a short summary by default and the full
-output only on request. On two of ours, a preview went from 25,843 to 2,984 characters, and
-reading one record from 3,304 to 2,055 characters (median): these are measured on the tools'
-output, not on the context of whole sessions.
+output only on request. On two of ours, a preview went from 25,843 to 2,984 characters.
+Reading one record dropped from 3,304 to 2,055 characters (median). These figures measure the
+tools’ output, not the context of whole sessions.
 
 ### Do not reread what has not changed (applied by us, since 15 Dec 2026)
 
-A tool that gives a short fingerprint of a document can later answer "unchanged" instead of
+A tool that gives a short fingerprint of a document can later answer “unchanged” instead of
 sending the document again. Not measured yet.
 
 ## From the community

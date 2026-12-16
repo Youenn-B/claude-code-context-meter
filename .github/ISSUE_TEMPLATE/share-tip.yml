@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks! Tips are read by the maintainer; the most useful ones are tested and republished in TIPS.md,
-        marked "proposed by the community", "tested by us" or "applied by us".
+        marked “proposed by the community”, “tested by us” or “applied by us”.
 
         **We never republish a tip that weakens safety** (turning off a confirmation, widening permissions),
         even if it saves context.

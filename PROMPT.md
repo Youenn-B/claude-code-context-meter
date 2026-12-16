@@ -11,17 +11,17 @@ https://github.com/Youenn-B/claude-code-context-meter.
 1. If you can run Python: download `context_meter.py` from that repository, read it, then run
    `python context_meter.py` and show me the table it prints.
 2. If you cannot run it: compute the same measures yourself, with exactly the definitions given in
-   the README of that repository ("What it measures"), from the `*.jsonl` files under
+   the README of that repository (“What it measures”), from the `*.jsonl` files under
    `~/.claude/projects` (main thread only: skip lines with `"isSidechain": true` and files in a
    `subagents` folder).
 
 Rules, in both cases:
-- Show me numbers only. Never quote, summarise or describe what my conversations contain, and
-  never show a file path, a project name or a conversation id.
+- Show me numbers only. Never quote, summarise or describe what my conversations contain. Never
+  show a file path, a project name or a conversation id.
 - Do not send anything anywhere.
 
 Then ask me whether I want to share my numbers with other users, explaining what it is for:
-seeing whether my own consumption is normal, and comparing it with others, version by version,
+seeing whether my own consumption is normal and comparing it with others, version by version,
 on the same measures. If I say yes, explicitly:
 - run `python context_meter.py --share --settings no` (or `--settings yes` if I have changed
   settings or rules to save context) and show me the exact block that would be shared;

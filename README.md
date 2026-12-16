@@ -5,8 +5,8 @@ context grows, **per Claude Code version, surface and model**. One Python file, 
 no AI. It prints **numbers only** and **sends nothing**.
 
 We built it as a small, friendly tool for everyone who uses Claude Code every day. It is not a
-critique of Claude or of Anthropic: the aim is simply to measure the same things in the same way,
-compare our figures, and find together the settings that make our sessions more efficient.
+critique of Claude or of Anthropic: the aim is to measure the same things in the same way,
+compare our figures and find together the settings that make our sessions more efficient.
 
 ## In six steps
 
@@ -19,22 +19,22 @@ compare our figures, and find together the settings that make our sessions more 
 4. 🔢 **Share your figures** to compare them with other users: [the form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-results.yml),
    explained in [SHARING.md](SHARING.md).
 5. 🔍 **See the comparison**: [RESULTS.md](RESULTS.md), with charts, the median of all users for
-   each version and model, and each submission under its number. Your issue also gets a reply with
-   your figures next to the others', and [all your submissions](https://github.com/Youenn-B/claude-code-context-meter/issues?q=author%3A%40me)
+   each version and model, then each submission under its number. Your issue also gets a reply with
+   your figures next to the others’; [all your submissions](https://github.com/Youenn-B/claude-code-context-meter/issues?q=author%3A%40me)
    are one click away.
-6. 🤝 **Share your tips** for saving context: [the tip form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml),
-   and ours in [TIPS.md](TIPS.md).
+6. 🤝 **Share your tips** for saving context: [the tip form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml).
+   Ours are in [TIPS.md](TIPS.md).
 
 ## Why this script exists
 
 In December 2026, after a Claude Code update, our working sessions seemed to fill their context
 much faster than usual for the same kind of work. Rather than guess, we measured it from our own
-transcripts, version by version, and shared what we found in
+transcripts, version by version. We shared what we found in
 [anthropics/claude-code#116934](https://github.com/anthropics/claude-code/issues/116934).
 
-The topic clearly matters to many people, so we cleaned up our measuring script and are sharing it
+Many people follow this topic, so we cleaned up our measuring script and are sharing it
 here. Figures are only useful when they can be compared: if everyone measures the same things in
-the same way, we can see together where the differences come from, and which settings help each
+the same way, we can see together where the differences come from and which settings help each
 of us get the most out of Claude.
 
 ## Quick start
@@ -44,7 +44,7 @@ python context_meter.py
 ```
 
 Python 3.9 or later. The script looks for the transcripts in the known Claude Code folders
-(`~/.claude/projects`, and `$CLAUDE_CONFIG_DIR/projects` if that variable is set). If yours are
+(`~/.claude/projects`, plus `$CLAUDE_CONFIG_DIR/projects` if that variable is set). If yours are
 elsewhere, give the folder with `--dir` (repeatable), or list it in an optional
 `context_meter.json` next to the script:
 
@@ -109,11 +109,11 @@ is shown.
 - The same kind of conversations, compared before and after, on several versions of the
   VS Code extension.
 
-## What we have not been able to measure yet, and where your figures help
+## What we have not measured yet, where your figures help
 
 - We are one user, on Windows, with the VS Code extension (every line of our transcripts has
   `entrypoint` = `claude-vscode`). We only checked that the terminal writes its transcripts to the
-  same folder, and that the script finds them without any setting (a one-question run in print
+  same folder and that the script finds them without any setting (a one-question run in print
   mode, `claude -p`, shows up as surface `sdk-cli`). Figures from macOS, Linux, the interactive
   terminal or the desktop app would complete the picture.
 - Our main threads ran almost entirely on one model: Opus 5.5 made 97 % of the calls, with a few
@@ -124,11 +124,11 @@ If you can fill one of these gaps, [SHARING.md](SHARING.md) explains how to add 
 ## Compare with others
 
 [RESULTS.md](RESULTS.md) shows the shared figures: the median of all users for each version and
-model, and each submission under its issue number. How to add yours: [SHARING.md](SHARING.md).
+model, then each submission under its issue number. How to add yours: [SHARING.md](SHARING.md).
 
 ## Tips
 
-Settings and habits that save context, ours and the community's: [TIPS.md](TIPS.md).
+Settings and habits that save context, ours and the community’s: [TIPS.md](TIPS.md).
 
 ## Contributing
 
@@ -138,12 +138,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT (see [LICENSE](LICENSE)): you may change the script as you like. Shared figures, however, are
 compared only when they come from an **official version**, unchanged: the `--share` block carries
-the script's version and a fingerprint (SHA-256) of its file, checked against
+the script’s version and a fingerprint (SHA-256) of its file, checked against
 [RELEASES.json](RELEASES.json). Improvements are welcome and become new official versions
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Thank you for keeping it fair
 
-Nothing here can stop someone from sending made-up figures, and nothing would be gained by it.
+Nothing here can stop someone from sending made-up figures, but nothing would be gained by it.
 Measured honestly, by many people, the same way, these figures become a useful little tool for
 everyone. Thank you for taking part.
