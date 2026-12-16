@@ -14,8 +14,39 @@ even if it saves context.
 
 ## Our tips
 
-<!-- TODO before publishing: the list with dates comes from the maintainer's rules; each gain is
-written with its figures only when the script shows it on the same version, otherwise "observed". -->
+A word of honesty first: on the same Claude Code version and model, our own figures from before
+and after these habits (up to 11 Dec 2026, then from 14 Dec 2026) show **no measurable change
+yet** in context growth per call. So we share them as habits, not as proven savings. If you
+measure them, we would love to see your figures.
+
+### Measure before you change anything (applied by us)
+
+When consumption suddenly changes, compare versions first: `python context_meter.py --by version`.
+If one version clearly stands apart, the VS Code extension lets you install a previous version
+(Extensions view, the extension's menu, *Install Specific Version*) while you report it.
+
+### Read by passages, not whole files (applied by us, since 13 Dec 2026)
+
+- Search for the line first, then read only the passage around it.
+- One command reads one document at a time, bounded in lines and width.
+- A long reading goes to a subagent, which returns the answer, not the text.
+- A command whose output will be long writes it to a file; the session then reads only the useful
+  passage.
+
+Some documents are still worth reading in full: the instructions every session starts from, and a
+specification you are writing or judging.
+
+### Make your own tools short by default (applied by us, since 13 Dec 2026)
+
+If your sessions call scripts of your own, have them print a short summary by default and the full
+output only on request. On two of ours, a preview went from 25,843 to 2,984 characters, and
+reading one record from 3,304 to 2,055 characters (median): these are measured on the tools'
+output, not on the context of whole sessions.
+
+### Do not reread what has not changed (applied by us, since 15 Dec 2026)
+
+A tool that gives a short fingerprint of a document can later answer "unchanged" instead of
+sending the document again. Not measured yet.
 
 ## From the community
 

@@ -10,9 +10,15 @@ compare our figures, and find together the settings that make our sessions more 
 
 ## Why this script exists
 
-<!-- TODO: the story, written by the maintainer: why we wrote it, why we give it away, so that
-everyone measures the same thing and figures from different users can be compared on the same
-measures. Context: issue anthropics/claude-code#116934. -->
+In December 2026, after a Claude Code update, our working sessions seemed to fill their context
+much faster than usual for the same kind of work. Rather than guess, we measured it from our own
+transcripts, version by version, and shared what we found in
+[anthropics/claude-code#116934](https://github.com/anthropics/claude-code/issues/116934).
+
+The topic clearly matters to many people, so we cleaned up our measuring script and are sharing it
+here. Figures are only useful when they can be compared: if everyone measures the same things in
+the same way, we can see together where the differences come from, and which settings help each
+of us get the most out of Claude.
 
 ## Quick start
 
@@ -89,8 +95,10 @@ is shown.
 ## What we have not been able to measure yet, and where your figures help
 
 - We are one user, on Windows, with the VS Code extension (every line of our transcripts has
-  `entrypoint` = `claude-vscode`). Figures from macOS, Linux, the terminal or the desktop app
-  would complete the picture.
+  `entrypoint` = `claude-vscode`). We only checked that the terminal writes its transcripts to the
+  same folder, and that the script finds them without any setting (a one-question run in print
+  mode, `claude -p`, shows up as surface `sdk-cli`). Figures from macOS, Linux, the interactive
+  terminal or the desktop app would complete the picture.
 - Our main threads ran almost entirely on one model: Opus 5.5 made 97 % of the calls, with a few
   from Fable 5.2 and Opus 4.8. We have not compared complete conversations across several models.
 
