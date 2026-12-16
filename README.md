@@ -8,6 +8,21 @@ We built it as a small, friendly tool for everyone who uses Claude Code every da
 critique of Claude or of Anthropic: the aim is simply to measure the same things in the same way,
 compare our figures, and find together the settings that make our sessions more efficient.
 
+## In six steps
+
+1. 📥 **Download** the script: [context_meter.py](https://raw.githubusercontent.com/Youenn-B/claude-code-context-meter/main/context_meter.py)
+   (or the [whole repository as a zip](https://github.com/Youenn-B/claude-code-context-meter/archive/refs/heads/main.zip)).
+2. ⌨️ 🤖 **Measure**, from the command line with `python context_meter.py`, or let your agent do it
+   with [the prompt](PROMPT.md).
+3. 📈 **Compare your own figures**, from one Claude Code version to the next, or before and after
+   a change of settings (`--since`, `--until`: see [Options](#options)).
+4. 🔢 **Share your figures** to compare them with other users: [the form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-results.yml),
+   explained in [SHARING.md](SHARING.md).
+5. 🔍 **See the comparison**: [RESULTS.md](RESULTS.md), the median of all users for each version
+   and model, and each submission under its number.
+6. 🤝 **Share your tips** for saving context: [the tip form](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml),
+   and ours in [TIPS.md](TIPS.md).
+
 ## Why this script exists
 
 In December 2026, after a Claude Code update, our working sessions seemed to fill their context
