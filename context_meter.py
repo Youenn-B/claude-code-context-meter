@@ -342,12 +342,18 @@ def script_sha256(path=None):
     return hashlib.sha256(data).hexdigest()
 
 
+def os_name(system=None):
+    """windows, linux, macos, or other: the system as the comparison page shows it."""
+    s = (platform.system() if system is None else system).lower()
+    return {"windows": "windows", "linux": "linux", "darwin": "macos"}.get(s, "other")
+
+
 def share_block(rows, by, settings):
     return {
         "format": SHARE_FORMAT,
         "tool_version": TOOL_VERSION,
         "script_sha256": script_sha256(),
-        "os": safe("surface", platform.system().lower()),
+        "os": os_name(),
         "grouped_by": list(by),
         "context_saving_settings": settings,
         "groups": rows,

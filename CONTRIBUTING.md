@@ -24,7 +24,8 @@ running it.
 
 So that shared figures stay comparable, only an official, unchanged version of the script is
 accepted on the comparison page: the `--share` block carries the script's version and the SHA-256
-of its file (line endings brought to LF), checked against [RELEASES.json](RELEASES.json).
+of its file (line endings brought to LF, a byte order mark dropped, exactly one final newline, so
+that an ordinary download or save does not change it), checked against [RELEASES.json](RELEASES.json).
 
 Your improvement enters through a pull request. Once it is merged, the maintainer releases it as a
 new version: `TOOL_VERSION` goes up, and the new version is added to `RELEASES.json` with its

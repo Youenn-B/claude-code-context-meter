@@ -144,7 +144,24 @@ class TestAction(unittest.TestCase):
             {"number": 2, "labels": [], "body": "```json\n%s\n```" % json.dumps(official(shell_result_mean=4000))},
             {"number": 3, "labels": [{"name": "results"}], "body": body(broken)},
             {"number": 4, "labels": [{"name": "tip"}], "body": "Use a smaller output."},
+            {"number": 5, "labels": [{"name": "tip"}], "body": "Before:\n" + body(official()) + "After:\n" + body(official(calls=99))},
         ]
+
+    def test_a_tip_with_blocks_is_never_a_submission(self):
+        page, posts = self.run_action(self.issues(), 5, "opened")
+        self.assertNotIn("| #5 |", page)
+        self.assertEqual(posts, [])
+        self.assertIn("| 2.1.346 | claude-opus-5-5 | claude-vscode | 2 |", page)   # #1 and #2 only
+
+    def test_the_block_the_script_really_prints_is_accepted(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        import context_meter as cm
+        row = dict(block()["groups"][0])
+        real = cm.share_block([row], ["version", "surface", "model"], "no")
+        self.assertIn(real["os"], ("windows", "linux", "macos"))
+        self.assertEqual(br.validate(real), [])
+        self.assertEqual([cm.os_name(s) for s in ("Windows", "Linux", "Darwin", "FreeBSD")],
+                         ["windows", "linux", "macos", "other"])
 
     def test_one_broken_issue_does_not_stop_the_page(self):
         page, posts = self.run_action(self.issues(), 1, "opened")

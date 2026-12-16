@@ -20,7 +20,8 @@ SAFE_NAME = {  # the same shapes as in context_meter.py, plus the two words it w
     "surface": re.compile(r"^(claude-[a-z0-9-]{1,30}|cli|sdk-[a-z0-9-]{1,20}|other|unknown)$"),
     "model": re.compile(r"^(claude-[a-z0-9.-]{1,60}|other|unknown)$"),
 }
-OS_NAME = re.compile(r"^[a-z0-9]{1,20}$")
+OS_NAME = re.compile(r"^(windows|linux|macos|other)$")
+TIP = "tip"  # the tip form's label: a tip may quote --share blocks, it is never a submission
 SHARE_MARK = re.compile(r'"script_sha256"')  # how a submission is recognised, label or not
 MEASURES = ("conversations", "calls", "calls_per_conversation_median", "shell_result_mean", "shell_result_median",
             "shell_results", "tool_result_mean", "tool_result_median", "tool_results", "tool_chars_per_call",
@@ -200,7 +201,7 @@ def run_action():
         labels = {l["name"] for l in i.get("labels", [])}
         # A submission is an issue with the results label (the form sets it) or with a shared block
         # (an issue made by gh, whose label GitHub drops for people without write access).
-        if LABEL not in labels and not SHARE_MARK.search(i.get("body") or ""):
+        if TIP in labels or (LABEL not in labels and not SHARE_MARK.search(i.get("body") or "")):
             continue
         block, errs = check(i.get("body"))
         if errs:
