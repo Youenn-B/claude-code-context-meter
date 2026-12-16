@@ -1,0 +1,32 @@
+name: Share a tip
+description: A setting or a working habit that saves context in Claude Code.
+title: "Tip: "
+labels: ["tip"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Tips are read by the maintainer; the most useful ones are tested and republished in TIPS.md,
+        marked "proposed by the community", "tested by us" or "applied by us".
+
+        **We never republish a tip that weakens safety** (turning off a confirmation, widening permissions),
+        even if it saves context.
+  - type: textarea
+    id: what
+    attributes:
+      label: What it does
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to apply it
+      description: The setting and its value, or the rule as you wrote it. No secret, no private path.
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Before and after (optional, but it helps a lot)
+      description: Two --share blocks on the same Claude Code version, before and after the tip (use --since and --until).
+      render: json

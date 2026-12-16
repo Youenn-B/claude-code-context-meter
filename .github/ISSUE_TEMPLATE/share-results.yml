@@ -1,0 +1,42 @@
+name: Share my results
+description: Share the numbers printed by context_meter.py --share, to compare them with other users.
+title: "Results: "
+labels: ["results"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! Paste the block printed by `python context_meter.py --share`, **unchanged**.
+        It holds numbers only (no path, no project name, no conversation text). An automatic check
+        refuses anything else and tells you why. Accepted submissions appear on the comparison page
+        (RESULTS.md) under their issue number, never under your name.
+
+        **Note:** an issue is posted from your GitHub account. The numbers are anonymous; the act of posting is not.
+  - type: textarea
+    id: block
+    attributes:
+      label: Results block
+      description: The JSON block printed by --share.
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: settings
+    attributes:
+      label: Context-saving settings
+      description: Have you changed Claude Code settings or working rules to save context (see TIPS.md)? Figures from tuned setups are shown apart.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: input
+    id: plan
+    attributes:
+      label: Plan (optional)
+      description: For example Pro, Max, Team or API. Leave it empty if you prefer.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else (optional)
+      description: Your operating system, when you updated, what you noticed. Please do not paste conversation content.
