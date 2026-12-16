@@ -117,7 +117,7 @@ the script's version and a fingerprint (SHA-256) of its file, checked against
 [RELEASES.json](RELEASES.json). Improvements are welcome and become new official versions
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## Thank you for playing the game
+## Thank you for keeping it fair
 
 Nothing here can stop someone from sending made-up figures, and nothing would be gained by it.
 Measured honestly, by many people, the same way, these figures become a useful little tool for

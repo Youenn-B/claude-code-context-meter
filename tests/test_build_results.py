@@ -78,6 +78,89 @@ class TestValidate(unittest.TestCase):
         self.assertEqual(br.extract(body(block("unknown"), "Yes"))["context_saving_settings"], "yes")
 
 
+class TestReviewCases(unittest.TestCase):
+    """Cases from the review before the first release, red before their fix."""
+
+    def test_names_of_another_shape_refused(self):
+        self.assertTrue(br.validate(block(model="www.example-evil.com"), REL))
+        self.assertTrue(br.validate(block(surface="acme-billing-client"), REL))
+        self.assertEqual(br.validate(block(model="other", surface="cli"), REL), [])
+
+    def test_subagents_and_repeated_groups_refused(self):
+        b = block()
+        b["grouped_by"] = ["version", "surface", "model", "thread"]
+        self.assertTrue(br.validate(b, REL))
+        b = block()
+        b["groups"].append(dict(b["groups"][0]))
+        self.assertTrue(br.validate(b, REL))
+
+    def test_hand_made_issues_never_raise(self):
+        b = block()
+        b["grouped_by"] = [["version"]]
+        for body_text in ("```json\n%s\n```" % json.dumps(b), "[" * 60000 + "]" * 60000, '{"format": 1, "groups": [[]]}'):
+            parsed, errs = br.check(body_text, REL)
+            self.assertTrue(errs)
+
+
+class TestAction(unittest.TestCase):
+    """run_action with a fake GitHub API: no network."""
+
+    def run_action(self, issues, current, action):
+        import tempfile
+        calls = []
+
+        def fake_api(method, path, data=None):
+            calls.append((method, path))
+            return issues if method == "GET" and "page=1" in path else ([] if method == "GET" else {})
+        old_api, old_cwd = br.api, os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            ev = os.path.join(d, "event.json")
+            with open(ev, "w", encoding="utf-8") as f:
+                json.dump({"action": action, "issue": {"number": current}}, f)
+            os.environ.update(GITHUB_REPOSITORY="o/r", GITHUB_EVENT_PATH=ev)
+            br.api = fake_api
+            os.chdir(d)
+            try:
+                br.run_action()
+                with open("RESULTS.md", encoding="utf-8") as f:
+                    page = f.read()
+            finally:
+                br.api = old_api
+                os.chdir(old_cwd)
+        return page, [c for c in calls if c[0] == "POST"]
+
+    def issues(self):
+        rel = br.load_releases()
+        version, sha = sorted(rel.items())[-1]
+
+        def official(**group):
+            b = block(**group)
+            b.update(tool_version=version, script_sha256=sha)
+            return b
+        broken = official()
+        broken["grouped_by"] = [["version"]]
+        return [
+            {"number": 1, "labels": [{"name": "results"}], "body": body(official())},
+            {"number": 2, "labels": [], "body": "```json\n%s\n```" % json.dumps(official(shell_result_mean=4000))},
+            {"number": 3, "labels": [{"name": "results"}], "body": body(broken)},
+            {"number": 4, "labels": [{"name": "tip"}], "body": "Use a smaller output."},
+        ]
+
+    def test_one_broken_issue_does_not_stop_the_page(self):
+        page, posts = self.run_action(self.issues(), 1, "opened")
+        self.assertIn("| #1 |", page)
+        self.assertIn("| #2 |", page)          # created by gh, without its label
+        self.assertNotIn("| #3 |", page)
+        self.assertNotIn("| #4 |", page)
+        self.assertEqual(posts, [])
+
+    def test_one_reply_only_when_opened_or_edited(self):
+        self.assertEqual(len(self.run_action(self.issues(), 3, "opened")[1]), 1)
+        self.assertEqual(len(self.run_action(self.issues(), 3, "labeled")[1]), 0)
+        self.assertEqual(len(self.run_action(self.issues(), 3, "closed")[1]), 0)
+        self.assertEqual(len(self.run_action(self.issues(), 4, "opened")[1]), 0)   # a tip gets no refusal
+
+
 class TestPage(unittest.TestCase):
     def subs(self):
         return [(3, block()), (7, block(shell_result_mean=4000)), (9, block("yes", shell_result_mean=1500))]

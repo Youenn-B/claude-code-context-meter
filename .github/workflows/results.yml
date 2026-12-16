@@ -2,6 +2,8 @@ name: Results
 
 # Checks each shared results block and rebuilds RESULTS.md.
 # Issue text is read by the Python script only; it never reaches a shell command.
+# Every issue event runs it: a submission is recognised by its label or by its block, because
+# GitHub drops the label of an issue created by gh for people without write access.
 on:
   issues:
     types: [opened, edited, labeled, unlabeled, closed, reopened]
@@ -17,7 +19,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'results')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

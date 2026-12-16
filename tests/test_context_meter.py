@@ -144,6 +144,50 @@ class TestMeasures(Fixture):
         self.assertEqual(g[("other", "other", "other")]["calls"], 3)
 
 
+class TestReviewCases(unittest.TestCase):
+    """Cases from the review before the first release, red before their fix."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.join(self.tmp.name, "projects")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_first_context_is_the_conversations_first_call_even_with_since(self):
+        write(os.path.join(self.root, "p", "a.jsonl"),
+              [assistant("d1-%d" % i, 20000 + i * 1000, ts="2026-12-01T10:00:00Z") for i in range(3)] +
+              [assistant("d2-%d" % i, 300000 + i * 1000, ts="2026-12-02T10:00:00Z") for i in range(3)])
+        code, out, _ = run(["--dir", self.root, "--by", "version", "--min-calls", "1", "--format", "json"])
+        self.assertEqual(json.loads(out)["groups"][0]["first_context_median"], 20000)
+        code, out, _ = run(["--dir", self.root, "--by", "version", "--min-calls", "1", "--format", "json", "--since", "2026-12-02"])
+        g = json.loads(out)["groups"][0]
+        self.assertIsNone(g["first_context_median"])
+        self.assertEqual(g["calls"], 3)
+
+    def test_model_or_surface_of_another_shape_becomes_other(self):
+        write(os.path.join(self.root, "p", "a.jsonl"),
+              [assistant("m%d" % i, 1000 + i, model="acme-corp-internal-proxy", surface="acme-billing-client") for i in range(3)])
+        code, out, _ = run(["--dir", self.root, "--min-calls", "1", "--share"])
+        self.assertNotIn("acme", out)
+        self.assertIn('"model": "other"', out)
+
+    def test_share_refuses_subagents(self):
+        with self.assertRaises(SystemExit):
+            run(["--dir", self.root, "--share", "--include-subagents"])
+
+    def test_fingerprint_survives_bom_and_final_newline(self):
+        base = b"x = 1\ny = 2\n"
+        variants = [base, base.replace(b"\n", b"\r\n"), b"\xef\xbb\xbf" + base, base.rstrip(b"\n"), base + b"\n"]
+        hashes = set()
+        for i, v in enumerate(variants):
+            p = os.path.join(self.tmp.name, "v%d.py" % i)
+            with open(p, "wb") as f:
+                f.write(v)
+            hashes.add(cm.script_sha256(p))
+        self.assertEqual(len(hashes), 1)
+
+
 class TestNumbersOnly(Fixture):
     def test_no_text_from_transcripts_reaches_any_output(self):
         for fmt in ("md", "csv", "json"):

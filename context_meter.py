@@ -28,9 +28,9 @@ SYNTHETIC_MODEL = "<synthetic>"
 
 # Only values of these shapes are ever printed; anything else becomes "other".
 SAFE = {
-    "version": re.compile(r"^\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.]{1,20})?$"),
-    "surface": re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$"),
-    "model": re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$"),
+    "version": re.compile(r"^\d+(?:\.\d+){1,3}(?:[-+][0-9a-z.]{1,12})?$"),
+    "surface": re.compile(r"^(?:claude-[a-z0-9-]{1,30}|cli|sdk-[a-z0-9-]{1,20})$"),
+    "model": re.compile(r"^claude-[a-z0-9.-]{1,60}$"),
     "thread": re.compile(r"^(main|subagent)$"),
 }
 DIMENSIONS = ("version", "surface", "model", "thread")
@@ -208,10 +208,11 @@ class Meter:
                 rec_thread = "subagent" if (thread == "subagent" or r.get("isSidechain")) else "main"
                 if rec_thread == "subagent" and "thread" not in self.by:
                     continue
-                if not in_range(r.get("timestamp"), self.since, self.until):
-                    continue
+                in_dates = in_range(r.get("timestamp"), self.since, self.until)
                 kind = r.get("type")
                 msg = r.get("message") if isinstance(r.get("message"), dict) else {}
+                if not in_dates and kind != "assistant":
+                    continue
                 if kind == "assistant":
                     model = msg.get("model")
                     for b in msg.get("content") or []:
@@ -225,15 +226,21 @@ class Meter:
                     if not ctx:
                         continue
                     seen_calls.add(mid)
+                    # The first call of the conversation is its first call, dates or not: outside the
+                    # date range it gives no "context at first call" at all.
+                    is_first = not first_done and rec_thread == "main"
+                    if is_first:
+                        first_done = True
+                    if not in_dates:
+                        continue
                     k = self.key(version=r.get("version"), surface=r.get("entrypoint"), model=model, thread=rec_thread)
                     g = self.groups[k]
                     g.conversations.add(conv_id)
                     g.calls += 1
                     g.calls_by_conv[conv_id] += 1
                     g.max_by_conv[conv_id] = max(g.max_by_conv.get(conv_id, 0), ctx)
-                    if not first_done and rec_thread == "main":
+                    if is_first:
                         g.first.append(ctx)
-                        first_done = True
                     if k in last_ctx:
                         delta = ctx - last_ctx[k]
                         if delta >= 0:
@@ -325,9 +332,13 @@ def to_csv(rows, by):
 
 
 def script_sha256(path=None):
-    """SHA-256 of this script's text with line endings brought to LF (the same on every system)."""
+    """SHA-256 of this script's text, the same on every system and after any ordinary download or
+    save: line endings brought to LF, a byte order mark dropped, exactly one final newline."""
     with open(path or os.path.abspath(__file__), "rb") as f:
-        data = f.read().replace(b"\r\n", b"\n")
+        data = f.read()
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
+    data = data.replace(b"\r\n", b"\n").rstrip(b"\n") + b"\n"
     return hashlib.sha256(data).hexdigest()
 
 
@@ -366,6 +377,8 @@ def main(argv=None):
     if bad or not by:
         p.error("--by takes version, surface, model")
     if a.include_subagents:
+        if a.share:
+            p.error("--share compares main threads only: run it without --include-subagents")
         by.append("thread")
     try:
         since, until = parse_date(a.since), parse_date(a.until, end=True)

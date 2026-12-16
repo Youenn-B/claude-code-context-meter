@@ -15,12 +15,13 @@ import urllib.request
 FORMAT = 1
 LABEL = "results"
 EXCLUDED = "excluded"
-SAFE_NAME = {
-    "version": re.compile(r"^(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.]{1,20})?|other|unknown)$"),
-    "surface": re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$"),
-    "model": re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$"),
-    "thread": re.compile(r"^(main|subagent)$"),
+SAFE_NAME = {  # the same shapes as in context_meter.py, plus the two words it writes for anything else
+    "version": re.compile(r"^(\d+(?:\.\d+){1,3}(?:[-+][0-9a-z.]{1,12})?|other|unknown)$"),
+    "surface": re.compile(r"^(claude-[a-z0-9-]{1,30}|cli|sdk-[a-z0-9-]{1,20}|other|unknown)$"),
+    "model": re.compile(r"^(claude-[a-z0-9.-]{1,60}|other|unknown)$"),
 }
+OS_NAME = re.compile(r"^[a-z0-9]{1,20}$")
+SHARE_MARK = re.compile(r'"script_sha256"')  # how a submission is recognised, label or not
 MEASURES = ("conversations", "calls", "calls_per_conversation_median", "shell_result_mean", "shell_result_median",
             "shell_results", "tool_result_mean", "tool_result_median", "tool_results", "tool_chars_per_call",
             "context_growth_median", "context_drops", "first_context_median", "max_context_median")
@@ -70,20 +71,27 @@ def validate(block, releases=None):
     if not (isinstance(sha, str) and releases.get(str(block.get("tool_version"))) == sha):
         return errs + ["measured with a script that is not an official version (modified, or unknown version): "
                        "please measure again with a released context_meter.py, unchanged"]
-    if not SAFE_NAME["surface"].match(str(block.get("os", ""))):
+    if not OS_NAME.match(str(block.get("os", ""))):
         errs.append("os is not a plain name")
     if block.get("context_saving_settings") not in ("yes", "no", "unknown"):
         errs.append("context_saving_settings must be yes, no or unknown")
     by = block.get("grouped_by")
-    if not (isinstance(by, list) and by and all(d in SAFE_NAME for d in by)):
-        return errs + ["grouped_by must list version, surface, model"]
+    if not (isinstance(by, list) and by and len(by) == len(set(map(str, by)))
+            and all(isinstance(d, str) and d in SAFE_NAME for d in by)):
+        return errs + ["grouped_by must list version, surface, model (subagents are not compared: "
+                       "run --share without --include-subagents)"]
     groups = block.get("groups")
-    if not isinstance(groups, list) or not groups:
-        return errs + ["no groups"]
+    if not isinstance(groups, list) or not groups or len(groups) > 200:
+        return errs + ["no groups, or too many"]
+    seen = set()
     for i, g in enumerate(groups, 1):
         if not isinstance(g, dict):
             errs.append("group %d is not an object" % i)
             continue
+        k = tuple(str(g.get(d)) for d in by)
+        if k in seen:
+            errs.append("group %d is repeated" % i)
+        seen.add(k)
         for k, v in g.items():
             if k in by:
                 if not (isinstance(v, str) and SAFE_NAME[k].match(v)):
@@ -94,6 +102,16 @@ def validate(block, releases=None):
             else:
                 errs.append("group %d: unknown key" % i)
     return errs
+
+
+def check(body, releases=None):
+    """(block, problems) for an issue body. Whatever a hand-made issue contains (deep nesting, odd
+    types), it only refuses that issue: it never stops the page for the others."""
+    try:
+        block = extract(body)
+        return block, validate(block, releases)
+    except Exception:
+        return None, ["no valid JSON block found: paste only the block printed by --share"]
 
 
 def key(group, by):
@@ -156,13 +174,23 @@ def api(method, path, data=None):
         return json.loads(r.read() or "null")
 
 
+def _builds(submission):
+    try:
+        build_page([submission])
+        return True
+    except Exception:
+        return False
+
+
 def run_action():
     repo = os.environ["GITHUB_REPOSITORY"]
     event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
     current = (event.get("issue") or {}).get("number")
+    # One reply per submission: when it is opened or edited, never on labels or closing.
+    reply = event.get("action") in ("opened", "edited")
     issues, page = [], 1
     while True:
-        batch = api("GET", "/repos/%s/issues?labels=%s&state=all&per_page=100&page=%d" % (repo, LABEL, page))
+        batch = api("GET", "/repos/%s/issues?state=all&per_page=100&page=%d" % (repo, page))
         issues += [i for i in batch if "pull_request" not in i]
         if len(batch) < 100:
             break
@@ -170,13 +198,13 @@ def run_action():
     accepted, excluded = [], 0
     for i in issues:
         labels = {l["name"] for l in i.get("labels", [])}
-        try:
-            block = extract(i.get("body"))
-            errs = validate(block)
-        except ValueError:
-            block, errs = None, ["no valid JSON block found"]
+        # A submission is an issue with the results label (the form sets it) or with a shared block
+        # (an issue made by gh, whose label GitHub drops for people without write access).
+        if LABEL not in labels and not SHARE_MARK.search(i.get("body") or ""):
+            continue
+        block, errs = check(i.get("body"))
         if errs:
-            if i["number"] == current:
+            if i["number"] == current and reply:
                 api("POST", "/repos/%s/issues/%d/comments" % (repo, current),
                     {"body": "Thanks! This submission could not be counted:\n\n- " + "\n- ".join(errs) +
                              "\n\nPlease paste the block printed by `python context_meter.py --share`, unchanged."})
@@ -185,7 +213,10 @@ def run_action():
             excluded += 1
             continue
         accepted.append((i["number"], block))
-    text = build_page(accepted)
+    try:
+        text = build_page(accepted)
+    except Exception:  # a block that passed the check but breaks the page: drop it, keep the others
+        text = build_page([s for s in accepted if _builds(s)])
     if excluded:
         text += "\n%d submission(s) set aside by the maintainer (label `%s`).\n" % (excluded, EXCLUDED)
     with open("RESULTS.md", "w", encoding="utf-8", newline="\n") as f:
