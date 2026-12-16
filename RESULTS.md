@@ -9,6 +9,80 @@ No submission yet.
 
 ## With context-saving settings
 
+### Charts
+
+```mermaid
+xychart-beta
+    title "claude-fable-5-2: Shell command result, characters (mean)"
+    x-axis ["2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [826, 2841, 1816, 2348]
+```
+
+```mermaid
+xychart-beta
+    title "claude-fable-5-2: Tool result characters per call"
+    x-axis ["2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [804, 4640, 1733, 2129]
+```
+
+```mermaid
+xychart-beta
+    title "claude-fable-5-2: Context growth per call, tokens"
+    x-axis ["2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [1575, 1826, 1651, 1642]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-4-8: Shell command result, characters (mean)"
+    x-axis ["2.1.337", "2.1.339"]
+    y-axis "median across submissions"
+    bar [683, 1459]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-4-8: Tool result characters per call"
+    x-axis ["2.1.337", "2.1.339"]
+    y-axis "median across submissions"
+    bar [2322, 1716]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-4-8: Context growth per call, tokens"
+    x-axis ["2.1.337", "2.1.339"]
+    y-axis "median across submissions"
+    bar [2612, 1519]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Shell command result, characters (mean)"
+    x-axis ["2.1.296", "2.1.300", "2.1.301", "2.1.328", "2.1.330", "2.1.332", "2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [2411, 796, 1337, 2417, 1864, 2137, 1383, 1624, 1481, 5329]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Tool result characters per call"
+    x-axis ["2.1.296", "2.1.300", "2.1.301", "2.1.328", "2.1.330", "2.1.332", "2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [1583, 437, 1073, 2247, 1972, 1867, 1486, 1769, 2138, 7439]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Context growth per call, tokens"
+    x-axis ["2.1.296", "2.1.300", "2.1.301", "2.1.328", "2.1.330", "2.1.332", "2.1.333", "2.1.337", "2.1.339", "2.1.346"]
+    y-axis "median across submissions"
+    bar [1506, 924, 1262, 1456, 1321, 1251, 1290, 1388, 1435, 2760]
+```
+
 ### Median across submissions
 
 | version | model | surface | submissions | calls per conversation | shell result, chars (mean) | tool chars per call | context growth per call | max context per conversation |
