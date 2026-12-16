@@ -110,7 +110,7 @@ class TestAction(unittest.TestCase):
         calls = []
 
         def fake_api(method, path, data=None):
-            calls.append((method, path))
+            calls.append((method, path, data))
             return issues if method == "GET" and "page=1" in path else ([] if method == "GET" else {})
         old_api, old_cwd = br.api, os.getcwd()
         with tempfile.TemporaryDirectory() as d:
@@ -169,7 +169,23 @@ class TestAction(unittest.TestCase):
         self.assertIn("| #2 |", page)          # created by gh, without its label
         self.assertNotIn("| #3 |", page)
         self.assertNotIn("| #4 |", page)
-        self.assertEqual(posts, [])
+        self.assertEqual(len(posts), 1)        # the comparison reply to #1, accepted
+
+    def test_accepted_submission_gets_its_comparison(self):
+        page, posts = self.run_action(self.issues(), 1, "opened")
+        reply = posts[0][2]["body"]
+        self.assertIn("Your figures are counted", reply)
+        # shell result mean: #1 has 5,329; the only other same-setup submission, #2, has 4,000
+        self.assertIn("| 2.1.346 | claude-opus-5-5 | shell result, chars (mean) | 5,329 | 4,000 | 1 |", reply)
+        self.assertIn("https://github.com/o/r/blob/main/RESULTS.md", reply)
+        self.assertNotIn("@", reply)
+        self.assertEqual(self.run_action(self.issues(), 1, "labeled")[1], [])
+
+    def test_page_has_charts(self):
+        page, _ = self.run_action(self.issues(), 1, "labeled")
+        self.assertIn("```mermaid\nxychart-beta\n", page)
+        self.assertIn('x-axis ["2.1.346"]', page)
+        self.assertIn("bar [4664]", page)      # median of 5,329 and 4,000
 
     def test_one_reply_only_when_opened_or_edited(self):
         self.assertEqual(len(self.run_action(self.issues(), 3, "opened")[1]), 1)

@@ -27,8 +27,10 @@ figures under your issue number, so you can see at a glance whether your consump
    **[Share my results](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-results.yml)**.
 
 An automatic check reads the block. If something is not as expected, it replies on your issue and
-says what. If the block is accepted, the comparison page is rebuilt within a minute or two, and your
-figures appear there under your issue number, never under your name.
+says what. If the block is accepted, it replies with your figures next to the median of the other
+submissions for the same version, model and surface; the comparison page, with its charts, is
+rebuilt within a minute or two, and your figures appear there under your issue number, never under
+your name.
 
 Note: the issue is posted from your GitHub account. The numbers are anonymous; the act of posting
 is not. Figures are self-reported: the page says so, and the maintainer may set aside a submission

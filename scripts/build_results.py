@@ -127,6 +127,73 @@ def fmt(v):
     return "-" if v is None else "{:,}".format(int(round(v)))
 
 
+CHARTED = [  # the measures drawn as charts, one chart per model
+    ("shell_result_mean", "Shell command result, characters (mean)"),
+    ("tool_chars_per_call", "Tool result characters per call"),
+    ("context_growth_median", "Context growth per call, tokens"),
+]
+
+
+def medians(per, measure):
+    """{(version, model, surface): median of the measure across submissions}, where there are values."""
+    out = {}
+    for k, rows in per.items():
+        vals = [g[measure] for _, g in rows if g.get(measure) is not None]
+        if vals:
+            out[k] = statistics.median(vals)
+    return out
+
+
+def charts(per):
+    """Mermaid bar charts that GitHub draws in the page: per model, the median by Claude Code version."""
+    out = []
+    models = sorted({k[1] for k in per})
+    for model in models:
+        for measure, title in CHARTED:
+            med = medians({k: v for k, v in per.items() if k[1] == model}, measure)
+            if not med:
+                continue
+            versions = sorted({k[0] for k in med}, key=lambda v: vkey((v, "", "")))
+            values = []
+            for v in versions:
+                vals = [m for k, m in med.items() if k[0] == v]
+                values.append(int(round(statistics.median(vals))))
+            out += ["```mermaid", "xychart-beta",
+                    '    title "%s: %s"' % (model, title),
+                    "    x-axis [%s]" % ", ".join('"%s"' % v for v in versions),
+                    '    y-axis "median across submissions"',
+                    "    bar [%s]" % ", ".join(str(x) for x in values),
+                    "```", ""]
+    if out:
+        out = ["### Charts", ""] + out
+    return out
+
+
+def compare_reply(num, block, accepted, repo="Youenn-B/claude-code-context-meter"):
+    """The reply posted on an accepted submission: its figures next to the median of the others
+    for the same Claude Code version, model and surface, and the link to the page."""
+    by = block["grouped_by"]
+    others = {}
+    for n, b in accepted:
+        if n == num or (b["context_saving_settings"] == "yes") != (block["context_saving_settings"] == "yes"):
+            continue
+        for g in b["groups"]:
+            others.setdefault(key(g, b["grouped_by"]), []).append((n, g))
+    lines = ["Thank you! Your figures are counted. Here is how they compare with the other submissions "
+             "for the same version, model and surface (median of the others, and how many there are):", "",
+             "| version | model | measure | yours | others (median) | others |", "|---|---|---|---:|---:|---:|"]
+    for g in sorted(block["groups"], key=lambda g: vkey(key(g, by))):
+        k = key(g, by)
+        rows = others.get(k, [])
+        for m, label in SHOWN:
+            vals = [o[m] for _, o in rows if o.get(m) is not None]
+            lines.append("| %s | %s | %s | %s | %s | %d |" % (k[0], k[1], label, fmt(g.get(m)),
+                                                             fmt(statistics.median(vals)) if vals else "-", len(rows)))
+    lines += ["", "The whole comparison, with charts: [RESULTS.md](https://github.com/%s/blob/main/RESULTS.md). " % repo +
+              "Thank you for keeping it fair."]
+    return "\n".join(lines)
+
+
 def build_page(submissions):
     """submissions: [(issue number, block)] already validated. Returns the Markdown page."""
     out = ["# Shared results", "",
@@ -143,6 +210,7 @@ def build_page(submissions):
         for num, b in subs:
             for g in b["groups"]:
                 per.setdefault(key(g, b["grouped_by"]), []).append((num, g))
+        out += charts(per)
         out += ["### Median across submissions", "",
                 "| version | model | surface | submissions | " + " | ".join(l for _, l in SHOWN) + " |",
                 "|---|---|---|---:|" + "---:|" * len(SHOWN)]
@@ -217,7 +285,14 @@ def run_action():
     try:
         text = build_page(accepted)
     except Exception:  # a block that passed the check but breaks the page: drop it, keep the others
-        text = build_page([s for s in accepted if _builds(s)])
+        accepted = [s for s in accepted if _builds(s)]
+        text = build_page(accepted)
+    mine = [s for s in accepted if s[0] == current]
+    if mine and reply:
+        try:
+            api("POST", "/repos/%s/issues/%d/comments" % (repo, current), {"body": compare_reply(current, mine[0][1], accepted, repo)})
+        except Exception:  # the page matters more than the reply: never lose it for a comment
+            pass
     if excluded:
         text += "\n%d submission(s) set aside by the maintainer (label `%s`).\n" % (excluded, EXCLUDED)
     with open("RESULTS.md", "w", encoding="utf-8", newline="\n") as f:
