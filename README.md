@@ -107,4 +107,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-<!-- TODO: the license chosen by the maintainer. -->
+MIT (see [LICENSE](LICENSE)): you may change the script as you like. Shared figures, however, are
+compared only when they come from an **official version**, unchanged: the `--share` block carries
+the script's version and a fingerprint (SHA-256) of its file, checked against
+[RELEASES.json](RELEASES.json). Improvements are welcome and become new official versions
+(see [CONTRIBUTING.md](CONTRIBUTING.md)).

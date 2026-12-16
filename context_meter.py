@@ -11,6 +11,7 @@ Python 3.9+, standard library only.  Usage:  python context_meter.py --help
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import io
 import json
 import os
@@ -323,10 +324,18 @@ def to_csv(rows, by):
     return buf.getvalue().rstrip("\n")
 
 
+def script_sha256(path=None):
+    """SHA-256 of this script's text with line endings brought to LF (the same on every system)."""
+    with open(path or os.path.abspath(__file__), "rb") as f:
+        data = f.read().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def share_block(rows, by, settings):
     return {
         "format": SHARE_FORMAT,
         "tool_version": TOOL_VERSION,
+        "script_sha256": script_sha256(),
         "os": safe("surface", platform.system().lower()),
         "grouped_by": list(by),
         "context_saving_settings": settings,

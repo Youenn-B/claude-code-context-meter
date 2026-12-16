@@ -160,6 +160,27 @@ class TestNumbersOnly(Fixture):
         self.assertTrue(block["groups"])
 
 
+class TestRelease(unittest.TestCase):
+    def test_hash_ignores_line_endings(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, "a.py"), os.path.join(d, "b.py")
+            with open(a, "wb") as f:
+                f.write(b"x = 1\ny = 2\n")
+            with open(b, "wb") as f:
+                f.write(b"x = 1\r\ny = 2\r\n")
+            self.assertEqual(cm.script_sha256(a), cm.script_sha256(b))
+
+    def test_this_version_is_released_with_this_hash(self):
+        """Changing the script means a new version: bump TOOL_VERSION and add it to RELEASES.json."""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "RELEASES.json"), encoding="utf-8") as f:
+            releases = json.load(f)
+        self.assertEqual(releases.get(cm.TOOL_VERSION), cm.script_sha256())
+
+    def test_share_block_carries_version_and_hash(self):
+        b = cm.share_block([], ["version"], "no")
+        self.assertEqual((b["tool_version"], b["script_sha256"]), (cm.TOOL_VERSION, cm.script_sha256()))
+
+
 class TestConfig(unittest.TestCase):
     def test_config_file_lists_folders(self):
         with tempfile.TemporaryDirectory() as d:

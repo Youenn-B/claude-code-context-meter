@@ -24,7 +24,7 @@ SAFE_NAME = {
 MEASURES = ("conversations", "calls", "calls_per_conversation_median", "shell_result_mean", "shell_result_median",
             "shell_results", "tool_result_mean", "tool_result_median", "tool_results", "tool_chars_per_call",
             "context_growth_median", "context_drops", "first_context_median", "max_context_median")
-TOP = {"format", "tool_version", "os", "grouped_by", "context_saving_settings", "groups"}
+TOP = {"format", "tool_version", "script_sha256", "os", "grouped_by", "context_saving_settings", "groups"}
 SHOWN = [  # what the comparison page shows, with its label
     ("calls_per_conversation_median", "calls per conversation"),
     ("shell_result_mean", "shell result, chars (mean)"),
@@ -47,8 +47,17 @@ def extract(body):
     return block
 
 
-def validate(block):
-    """Return a list of problems; empty means the block is accepted. Numbers and known names only."""
+def load_releases(path=None):
+    """The official versions of the script and the SHA-256 of each (RELEASES.json)."""
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "RELEASES.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def validate(block, releases=None):
+    """Return a list of problems; empty means the block is accepted: numbers and known names only,
+    measured by an official version of the script (its version number and the SHA-256 of its file)."""
+    releases = load_releases() if releases is None else releases
     errs = []
     if not isinstance(block, dict):
         return ["the block is not a JSON object"]
@@ -57,8 +66,10 @@ def validate(block):
     extra = set(block) - TOP
     if extra:
         errs.append("%d unknown key(s)" % len(extra))
-    if not re.match(r"^\d+\.\d+\.\d+$", str(block.get("tool_version", ""))):
-        errs.append("tool_version is not a version number")
+    sha = block.get("script_sha256")
+    if not (isinstance(sha, str) and releases.get(str(block.get("tool_version"))) == sha):
+        return errs + ["measured with a script that is not an official version (modified, or unknown version): "
+                       "please measure again with a released context_meter.py, unchanged"]
     if not SAFE_NAME["surface"].match(str(block.get("os", ""))):
         errs.append("os is not a plain name")
     if block.get("context_saving_settings") not in ("yes", "no", "unknown"):
@@ -124,12 +135,12 @@ def build_page(submissions):
                 cells.append(fmt(statistics.median(vals)) if vals else "-")
             out.append("| %s | %s | %s | %d | %s |" % (k[0], k[1], k[2], len(rows), " | ".join(cells)))
         out += ["", "### Each submission", "",
-                "| # | os | version | model | surface | " + " | ".join(l for _, l in SHOWN) + " |",
-                "|---|---|---|---|---|" + "---:|" * len(SHOWN)]
+                "| # | script | os | version | model | surface | " + " | ".join(l for _, l in SHOWN) + " |",
+                "|---|---|---|---|---|---|" + "---:|" * len(SHOWN)]
         for num, b in sorted(subs):
             for g in sorted(b["groups"], key=lambda g: vkey(key(g, b["grouped_by"]))):
                 k = key(g, b["grouped_by"])
-                out.append("| #%d | %s | %s | %s | %s | %s |" % (num, b["os"], k[0], k[1], k[2], " | ".join(fmt(g.get(m)) for m, _ in SHOWN)))
+                out.append("| #%d | %s | %s | %s | %s | %s | %s |" % (num, b["tool_version"], b["os"], k[0], k[1], k[2], " | ".join(fmt(g.get(m)) for m, _ in SHOWN)))
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 

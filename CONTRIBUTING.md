@@ -19,3 +19,15 @@ python -m unittest discover -s tests
 
 The script stays a single file on the Python standard library, so that anyone can read it before
 running it.
+
+## Official versions
+
+So that shared figures stay comparable, only an official, unchanged version of the script is
+accepted on the comparison page: the `--share` block carries the script's version and the SHA-256
+of its file (line endings brought to LF), checked against [RELEASES.json](RELEASES.json).
+
+Your improvement enters through a pull request. Once it is merged, the maintainer releases it as a
+new version: `TOOL_VERSION` goes up, and the new version is added to `RELEASES.json` with its
+fingerprint. A test fails as long as the script and `RELEASES.json` disagree. If the way a measure
+is computed changes, the release notes say so, and the comparison page shows each submission's
+script version.
