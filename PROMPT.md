@@ -6,7 +6,7 @@ Copy the text below into Claude Code (or any agent that can read files on your m
 
 Please measure how large tool results are and how fast the context grows in my Claude Code
 conversations, per Claude Code version, surface and model, using
-https://github.com/OWNER/claude-code-context-meter.
+https://github.com/Youenn-B/claude-code-context-meter.
 
 1. If you can run Python: download `context_meter.py` from that repository, read it, then run
    `python context_meter.py` and show me the table it prints.
@@ -26,7 +26,7 @@ on the same measures. If I say yes, explicitly:
 - run `python context_meter.py --share --settings no` (or `--settings yes` if I have changed
   settings or rules to save context) and show me the exact block that would be shared;
 - once I confirm, either give me the link to the form,
-  https://github.com/OWNER/claude-code-context-meter/issues/new?template=share-results.yml ,
+  https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-results.yml ,
   where I paste the block myself, or, if `gh` is installed and logged in, create the issue with
-  `gh issue create --repo OWNER/claude-code-context-meter --label results --title "Results" --body-file <file with the block>`.
+  `gh issue create --repo Youenn-B/claude-code-context-meter --label results --title "Results" --body-file <file with the block>`.
 - If I say no, or say nothing, nothing is shared.

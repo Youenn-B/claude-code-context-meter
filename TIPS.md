@@ -19,4 +19,4 @@ written with its figures only when the script shows it on the same version, othe
 
 ## From the community
 
-None yet. [Share yours](https://github.com/OWNER/claude-code-context-meter/issues/new?template=share-tip.yml).
+None yet. [Share yours](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml).

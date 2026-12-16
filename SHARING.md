@@ -24,7 +24,7 @@ figures under your issue number, so you can see at a glance whether your consump
    surface and model names, your operating system. No path, no project name, no conversation text.
 
 3. Paste it, unchanged, into the form:
-   **[Share my results](https://github.com/OWNER/claude-code-context-meter/issues/new?template=share-results.yml)**.
+   **[Share my results](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-results.yml)**.
 
 An automatic check reads the block. If something is not as expected, it replies on your issue and
 says what. If the block is accepted, the comparison page is rebuilt within a minute or two, and your
@@ -42,7 +42,7 @@ only if you say yes.
 ## Sharing a tip
 
 Found a setting or a habit that saves context? Use the
-**[Share a tip](https://github.com/OWNER/claude-code-context-meter/issues/new?template=share-tip.yml)**
+**[Share a tip](https://github.com/Youenn-B/claude-code-context-meter/issues/new?template=share-tip.yml)**
 form, ideally with two `--share` blocks on the same version, before and after
 (`--since` / `--until`).
 
