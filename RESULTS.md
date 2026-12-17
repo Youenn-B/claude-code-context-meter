@@ -5,7 +5,73 @@ Each submission is shown by its issue number, never by its author.
 
 ## Default setup (no context-saving settings declared)
 
-No submission yet.
+### Charts
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Shell command result, characters (mean)"
+    x-axis ["2.1.347"]
+    y-axis "median across submissions"
+    bar [545]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Tool result characters per call"
+    x-axis ["2.1.347"]
+    y-axis "median across submissions"
+    bar [389]
+```
+
+```mermaid
+xychart-beta
+    title "claude-opus-5-5: Context growth per call, tokens"
+    x-axis ["2.1.347"]
+    y-axis "median across submissions"
+    bar [642]
+```
+
+```mermaid
+xychart-beta
+    title "claude-sonnet-5-5: Shell command result, characters (mean)"
+    x-axis ["2.1.347", "2.1.348", "2.1.351"]
+    y-axis "median across submissions"
+    bar [1453, 1833, 1242]
+```
+
+```mermaid
+xychart-beta
+    title "claude-sonnet-5-5: Tool result characters per call"
+    x-axis ["2.1.347", "2.1.348", "2.1.351"]
+    y-axis "median across submissions"
+    bar [940, 1557, 989]
+```
+
+```mermaid
+xychart-beta
+    title "claude-sonnet-5-5: Context growth per call, tokens"
+    x-axis ["2.1.347", "2.1.348", "2.1.351"]
+    y-axis "median across submissions"
+    bar [658, 728, 702]
+```
+
+### Median across submissions
+
+| version | model | surface | submissions | calls per conversation | shell result, chars (mean) | tool chars per call | context growth per call | max context per conversation |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| 2.1.347 | claude-opus-5-5 | cli | 1 | 93 | 545 | 389 | 642 | 118,453 |
+| 2.1.347 | claude-sonnet-5-5 | cli | 1 | 38 | 1,453 | 940 | 658 | 61,221 |
+| 2.1.348 | claude-sonnet-5-5 | cli | 1 | 33 | 1,833 | 1,557 | 728 | 99,349 |
+| 2.1.351 | claude-sonnet-5-5 | cli | 1 | 11 | 1,242 | 989 | 702 | 49,464 |
+
+### Each submission
+
+| # | script | os | version | model | surface | calls per conversation | shell result, chars (mean) | tool chars per call | context growth per call | max context per conversation |
+|---|---|---|---|---|---|---:|---:|---:|---:|---:|
+| #3 | 1.0.0 | linux | 2.1.347 | claude-opus-5-5 | cli | 93 | 545 | 389 | 642 | 118,453 |
+| #3 | 1.0.0 | linux | 2.1.347 | claude-sonnet-5-5 | cli | 38 | 1,453 | 940 | 658 | 61,221 |
+| #3 | 1.0.0 | linux | 2.1.348 | claude-sonnet-5-5 | cli | 33 | 1,833 | 1,557 | 728 | 99,349 |
+| #3 | 1.0.0 | linux | 2.1.351 | claude-sonnet-5-5 | cli | 11 | 1,242 | 989 | 702 | 49,464 |
 
 ## With context-saving settings
 
